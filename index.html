@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coehl-Chess" />
+  <title>Coehl-Chess — Personal Coach</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { background: #181B17; color: #F4F5EC; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 pb-8">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between py-2 border-b border-[#2E342C]">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-[#739552] flex items-center justify-center font-black text-[#EBECD0] text-lg shadow">
+        ♞
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold leading-tight">Coehl-Chess</h1>
+        <p class="text-[11px] text-[#8FB06E] font-semibold">Live Phone App • v1.0</p>
+      </div>
+    </div>
+    <span id="connBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#262B24] border border-[#3D473A] text-[#B5CE9A]">
+      Checking...
+    </span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col justify-center gap-4 my-6">
+    <div class="rounded-2xl bg-[#262B24] border border-[#3D473A] p-5 space-y-3 shadow-xl">
+      <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#739552]/30 text-[#EBECD0]">
+        Setup Complete
+      </span>
+      <h2 class="text-xl font-extrabold">Your phone app is live!</h2>
+      <p class="text-sm text-[#DCE0B8]/80 leading-relaxed">
+        Every time you paste updated code into <code class="text-[#EBECD0] bg-[#181B17] px-1.5 py-0.5 rounded">index.html</code> on GitHub and tap <strong>Commit</strong>, this app updates automatically on your phone.
+      </p>
+    </div>
+
+    <!-- Chess.com Quick Test -->
+    <div class="rounded-2xl bg-[#262B24] border border-[#3D473A] p-5 space-y-3 shadow-xl">
+      <label class="block text-xs font-bold uppercase tracking-wider text-[#8FB06E]">
+        Connect Your Chess.com Account
+      </label>
+      <div class="flex gap-2">
+        <input id="usernameInput" type="text" placeholder="Chess.com username"
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#181B17] border border-[#3D473A] text-sm text-white focus:outline-none focus:border-[#739552]" />
+        <button onclick="testSync()"
+          class="px-4 py-2.5 rounded-xl bg-[#739552] hover:bg-[#556B43] text-sm font-extrabold text-[#EBECD0] transition">
+          Test
+        </button>
+      </div>
+      <p id="syncResult" class="text-xs text-[#B5CE9A] min-h-[16px]"></p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-[11px] text-[#8FB06E]/70">
+    Tap <strong>Share → Add to Home Screen</strong> in Safari to install it like a real app.
+  </footer>
+
+  <script>
+    // Network status indicator
+    function updateStatus() {
+      const badge = document.getElementById('connBadge');
+      if (navigator.onLine) {
+        badge.textContent = '● Cloud Engine Ready';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#739552]/25 border border-[#739552] text-[#EBECD0]';
+      } else {
+        badge.textContent = '○ Offline Mode';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#D94A3D]/25 border border-[#D94A3D] text-[#EBECD0]';
+      }
+    }
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+
+    // Quick Chess.com API connectivity test
+    async function testSync() {
+      const user = document.getElementById('usernameInput').value.trim().toLowerCase();
+      const out = document.getElementById('syncResult');
+      if (!user) { out.textContent = 'Enter a username first.'; return; }
+      out.textContent = 'Checking Chess.com...';
+      try {
+        const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+        if (!res.ok) throw new Error('User not found');
+        const data = await res.json();
+        out.textContent = `Connected! Found ${data.archives.length} months of game history.`;
+        localStorage.setItem('coehl_chess_user', user);
+      } catch (e) {
+        out.textContent = 'Could not find that username on Chess.com.';
+      }
+    }
+
+    const saved = localStorage.getItem('coehl_chess_user');
+    if (saved) document.getElementById('usernameInput').value = saved;
+  </script>
+</body>
+</html>
